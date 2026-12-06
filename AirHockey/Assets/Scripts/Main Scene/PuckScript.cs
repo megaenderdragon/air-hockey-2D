@@ -7,6 +7,7 @@ public class PuckScript : MonoBehaviour
     public static bool WasGoal { get; private set; }
     public float MaxSpeed;
 
+    public AudioManager audioManager;
     private Rigidbody2D rb;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -24,15 +25,22 @@ public class PuckScript : MonoBehaviour
             {
                 ScoreScriptInstance.Increment(ScoreScript.Score.PlayerScore);
                 WasGoal = true;
+                audioManager.PlayGoalPlayer();
                 StartCoroutine(ResetPuck(false));
             }
             else if (other.tag == "PlayerGoal")
             {
                 ScoreScriptInstance.Increment(ScoreScript.Score.AiScore);
                 WasGoal = true;
+                audioManager.PlayGoalAI();
                 StartCoroutine(ResetPuck(true));
             }
         }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        audioManager.PlayPuckCollision();
     }
 
     private IEnumerator ResetPuck(bool didAIScore)
